@@ -557,9 +557,10 @@
   #md-detail:has(.md-hero.is-trailer-playing) .md-body {
     background: #000;
   }
+  .md-backdrop-blur { filter: none; }
   .md-backdrop-scrim {
     background:
-      linear-gradient(180deg, rgba(var(--bg-rgb), .34) 0%, rgba(var(--bg-rgb), .42) 38%, rgba(var(--bg-rgb), .85) 70%, var(--bg) 100%);
+      linear-gradient(180deg, var(--scrim-4) var(--md-mobile-fade-start, 60%), var(--scrim-1) var(--md-mobile-fade-middle, 80%), var(--bg) var(--md-mobile-fade-end, 100%));
   }
   .md-hero-copy {
     display: grid;

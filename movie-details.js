@@ -127,13 +127,25 @@ function prefersReducedMotion() {
     return reducedMotionPreference.matches || preferences?.reduceMotion === true;
 }
 
-function updatePageScrollBlur() {
+function updatePageBackdrop() {
     if (pageBlurFrame) {
         return;
     }
 
     pageBlurFrame = window.requestAnimationFrame(() => {
         pageBlurFrame = 0;
+        if (window.matchMedia(MOBILE_TRAILER_BREAKPOINT).matches && !elements.detail.hidden) {
+            const titleBounds = elements.title.getBoundingClientRect();
+            const playBounds = elements.playButton.getBoundingClientRect();
+            const fadeHeadroom = Math.max(titleBounds.height / 2, playBounds.height);
+            const fadeStart = titleBounds.top - fadeHeadroom;
+            const fadeMiddle = Math.max(fadeStart, playBounds.top);
+            const fadeEnd = Math.max(fadeMiddle, elements.overview.getBoundingClientRect().top);
+            elements.backdropScrim.style.setProperty("--md-mobile-fade-start", `${fadeStart.toFixed(2)}px`);
+            elements.backdropScrim.style.setProperty("--md-mobile-fade-middle", `${fadeMiddle.toFixed(2)}px`);
+            elements.backdropScrim.style.setProperty("--md-mobile-fade-end", `${fadeEnd.toFixed(2)}px`);
+        }
+
         if (prefersReducedMotion()) {
             elements.backdropScrim.style.setProperty("--md-page-scroll-blur", "0px");
             return;
@@ -1180,7 +1192,7 @@ function renderDetails(details) {
     elements.error.hidden = true;
     elements.detail.hidden = false;
     updateOverviewToggle();
-    updatePageScrollBlur();
+    updatePageBackdrop();
 }
 
 async function loadDetails() {
@@ -1241,16 +1253,19 @@ elements.overviewToggle.addEventListener("click", () => {
     elements.overviewToggle.setAttribute("aria-expanded", String(expanded));
     elements.overviewToggle.textContent = t(expanded ? "Show less" : "Show more");
 });
-const heroTrailerLayoutObserver = new ResizeObserver(resizeHeroTrailerFrame);
+const heroTrailerLayoutObserver = new ResizeObserver(() => {
+    resizeHeroTrailerFrame();
+    updatePageBackdrop();
+});
 heroTrailerLayoutObserver.observe(elements.heroCopy);
 heroTrailerLayoutObserver.observe(elements.playButton);
 window.addEventListener("resize", scheduleOverviewToggleUpdate, { passive: true });
 window.addEventListener("resize", resizeHeroTrailerFrame);
-window.addEventListener("scroll", updatePageScrollBlur, { passive: true });
-window.addEventListener("resize", updatePageScrollBlur);
+window.addEventListener("scroll", updatePageBackdrop, { passive: true });
+window.addEventListener("resize", updatePageBackdrop);
 document.addEventListener("visibilitychange", syncHeroTrailerAutoplay);
 reducedMotionPreference.addEventListener("change", () => {
-    updatePageScrollBlur();
+    updatePageBackdrop();
     syncHeroTrailerAutoplay();
 });
 window.addEventListener("pagehide", () => {
@@ -1311,7 +1326,7 @@ window.addEventListener(STORAGE_CHANGE_EVENT, event => {
         const changed = nextShowUnreleasedContent !== showUnreleasedContent;
         showUnreleasedContent = nextShowUnreleasedContent;
         applyStoredPreferences();
-        updatePageScrollBlur();
+        updatePageBackdrop();
 
         if (changed) {
             loadDetails();
