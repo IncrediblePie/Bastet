@@ -525,6 +525,10 @@
 }
 
 @media (max-width: 768px) {
+  .md-detail-backdrop {
+    bottom: auto;
+    height: 100lvh;
+  }
   .md-hero {
     min-height: 82svh;
     align-items: flex-end;

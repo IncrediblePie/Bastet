@@ -134,7 +134,8 @@ function updatePageBackdrop() {
 
     pageBlurFrame = window.requestAnimationFrame(() => {
         pageBlurFrame = 0;
-        if (window.matchMedia(MOBILE_TRAILER_BREAKPOINT).matches && !elements.detail.hidden) {
+        const isMobile = window.matchMedia(MOBILE_TRAILER_BREAKPOINT).matches;
+        if (isMobile && !elements.detail.hidden) {
             const titleBounds = elements.title.getBoundingClientRect();
             const playBounds = elements.playButton.getBoundingClientRect();
             const fadeHeadroom = Math.max(titleBounds.height / 2, playBounds.height);
@@ -146,7 +147,7 @@ function updatePageBackdrop() {
             elements.backdropScrim.style.setProperty("--md-mobile-fade-end", `${fadeEnd.toFixed(2)}px`);
         }
 
-        if (prefersReducedMotion()) {
+        if (isMobile || prefersReducedMotion()) {
             elements.backdropScrim.style.setProperty("--md-page-scroll-blur", "0px");
             return;
         }
