@@ -149,8 +149,6 @@ function updatePageBackdrop() {
             elements.backdropScrim.style.setProperty("--md-mobile-fade-start", `${fadeStart.toFixed(2)}px`);
             elements.backdropScrim.style.setProperty("--md-mobile-fade-middle", `${fadeMiddle.toFixed(2)}px`);
             elements.backdropScrim.style.setProperty("--md-mobile-fade-end", `${fadeEnd.toFixed(2)}px`);
-            const scrollDim = progress * progress * (3 - 2 * progress);
-            elements.backdropScrim.style.setProperty("--md-mobile-scroll-dim", scrollDim.toFixed(4));
         }
 
         if (isMobile || prefersReducedMotion()) {

@@ -566,13 +566,6 @@
     background:
       linear-gradient(180deg, var(--scrim-4) var(--md-mobile-fade-start, 60%), var(--scrim-1) var(--md-mobile-fade-middle, 80%), var(--bg) var(--md-mobile-fade-end, 100%));
   }
-  .md-backdrop-scrim::after {
-    position: absolute;
-    inset: 0;
-    background: var(--bg);
-    opacity: var(--md-mobile-scroll-dim, 0);
-    content: "";
-  }
   .md-hero-copy {
     display: grid;
     width: 100%;
