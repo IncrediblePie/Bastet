@@ -135,6 +135,10 @@ function updatePageBackdrop() {
     pageBlurFrame = window.requestAnimationFrame(() => {
         pageBlurFrame = 0;
         const isMobile = window.matchMedia(MOBILE_TRAILER_BREAKPOINT).matches;
+        const bounds = elements.hero?.getBoundingClientRect();
+        const progress = bounds?.height
+            ? Math.min(Math.max(-bounds.top / bounds.height, 0), 1)
+            : 0;
         if (isMobile && !elements.detail.hidden) {
             const titleBounds = elements.title.getBoundingClientRect();
             const playBounds = elements.playButton.getBoundingClientRect();
@@ -145,6 +149,8 @@ function updatePageBackdrop() {
             elements.backdropScrim.style.setProperty("--md-mobile-fade-start", `${fadeStart.toFixed(2)}px`);
             elements.backdropScrim.style.setProperty("--md-mobile-fade-middle", `${fadeMiddle.toFixed(2)}px`);
             elements.backdropScrim.style.setProperty("--md-mobile-fade-end", `${fadeEnd.toFixed(2)}px`);
+            const scrollDim = progress * progress * (3 - 2 * progress);
+            elements.backdropScrim.style.setProperty("--md-mobile-scroll-dim", scrollDim.toFixed(4));
         }
 
         if (isMobile || prefersReducedMotion()) {
@@ -152,13 +158,6 @@ function updatePageBackdrop() {
             return;
         }
 
-        const bounds = elements.hero?.getBoundingClientRect();
-        if (!bounds?.height) {
-            elements.backdropScrim.style.setProperty("--md-page-scroll-blur", "0px");
-            return;
-        }
-
-        const progress = Math.min(Math.max(-bounds.top / bounds.height, 0), 1);
         const blur = progress * MAX_PAGE_SCROLL_BLUR_PX;
         elements.backdropScrim.style.setProperty("--md-page-scroll-blur", `${blur.toFixed(2)}px`);
     });
@@ -1276,6 +1275,7 @@ window.addEventListener("pagehide", () => {
 });
 window.addEventListener("pageshow", () => {
     heroTrailerPageLeaving = false;
+    updatePageBackdrop();
     syncHeroTrailerAutoplay();
 });
 elements.watchlist.addEventListener("click", () => {

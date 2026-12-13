@@ -6,6 +6,7 @@ Notable project changes are recorded here, newest first.
 
 ### Movie details fixes (2026-12-14)
 
+- Mobile contrast now eases from clear artwork to the page background as the hero scrolls away and reverses when scrolling back, with no movement, blur or delayed animation. Restored pages also refresh the fade for their current scroll position.
 - Mobile artwork stays fixed in a stable viewport frame as browser controls expand or collapse; scrolling no longer changes its blur or crop.
 - Mobile backdrops retain their original brightness above the title area, with a gradual fade beginning above the logo, darkening through the title area and reaching the page background at the synopsis for readability. The fade follows content through image loading, resizing and scrolling instead of stacking image dimming with a full-screen dark tint.
 - Hero trailer autoplay now requires Autoplay previews to be enabled and respects both the app's Reduce motion setting and the system motion preference, including preference changes from another tab.
