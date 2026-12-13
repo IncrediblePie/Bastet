@@ -4,6 +4,18 @@ Notable project changes are recorded here, newest first.
 
 ## Unreleased
 
+### Movie details fixes (2026-12-14)
+
+- Hero trailer autoplay now requires Autoplay previews to be enabled and respects both the app's Reduce motion setting and the system motion preference, including preference changes from another tab.
+- Title details become usable without waiting for logo or backdrop requests; artwork still loads independently with the existing failure fallbacks.
+- Trailer dialogs constrain playback to the available viewport height and keep the close control accessible on short screens.
+- Failed trailer thumbnails retain playable cards with the existing placeholder surface and play icon.
+- Reloading details recreates the hero trailer player and discards stale requests and callbacks so eligible previews can autoplay again.
+- Retry controls remain hidden for invalid links and titles hidden by preferences.
+- Error-card margins stay inside the full-height content area so the back control remains at the top of the page on desktop and mobile.
+- Trailer publication years now display for TMDB's ISO timestamps; missing and invalid dates remain omitted.
+- Expanded synopses retain their state when the viewport is resized.
+
 ### Added
 
 - Added a Library view backed by the shared watchlist and viewing-history storage.

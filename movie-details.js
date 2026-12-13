@@ -96,7 +96,9 @@ let movie = null;
 let videos = [];
 let pageBlurFrame = 0;
 let overviewResizeFrame = 0;
-let showUnreleasedContent = getPreferences()?.showUnreleasedContent !== false;
+let detailsRequestId = 0;
+let preferences = getPreferences();
+let showUnreleasedContent = preferences?.showUnreleasedContent !== false;
 let heroTrailerVideo = null;
 let heroTrailerPlayer = null;
 let heroTrailerApiPromise = null;
@@ -121,6 +123,10 @@ document
     .querySelectorAll(".md-production, .md-cast, .md-trailers, .md-recommendations")
     .forEach(row => enableMouseDragScroll(row));
 
+function prefersReducedMotion() {
+    return reducedMotionPreference.matches || preferences?.reduceMotion === true;
+}
+
 function updatePageScrollBlur() {
     if (pageBlurFrame) {
         return;
@@ -128,7 +134,7 @@ function updatePageScrollBlur() {
 
     pageBlurFrame = window.requestAnimationFrame(() => {
         pageBlurFrame = 0;
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (prefersReducedMotion()) {
             elements.backdropScrim.style.setProperty("--md-page-scroll-blur", "0px");
             return;
         }
@@ -151,17 +157,13 @@ function updateOverviewToggle() {
     }
 
     const isMobile = window.matchMedia("(max-width: 768px)").matches;
+    const expanded = elements.overview.classList.contains("is-expanded");
     elements.overview.classList.remove("is-expanded");
-    elements.overviewToggle.setAttribute("aria-expanded", "false");
-    elements.overviewToggle.textContent = t("Show more");
-
-    if (!isMobile) {
-        elements.overviewToggle.hidden = true;
-        return;
-    }
-
-    elements.overviewToggle.hidden =
+    elements.overviewToggle.hidden = !isMobile ||
         elements.overview.scrollHeight <= elements.overview.clientHeight + 1;
+    elements.overview.classList.toggle("is-expanded", expanded);
+    elements.overviewToggle.setAttribute("aria-expanded", String(expanded));
+    elements.overviewToggle.textContent = t(expanded ? "Show less" : "Show more");
 }
 
 function scheduleOverviewToggleUpdate() {
@@ -295,38 +297,35 @@ function finishPageLoading() {
 }
 
 function loadImage(image, url, onLoad, onError) {
-    return new Promise(resolve => {
-        let settled = false;
-        const finish = loaded => {
-            if (settled) {
-                return;
-            }
-
-            settled = true;
-            image.onload = null;
-            image.onerror = null;
-            (loaded ? onLoad : onError)?.();
-            resolve();
-        };
-
-        image.onload = () => finish(image.naturalWidth > 0);
-        image.onerror = () => finish(false);
-        image.src = url;
-        if (image.complete) {
-            finish(image.naturalWidth > 0);
+    let settled = false;
+    const finish = loaded => {
+        if (settled) {
+            return;
         }
-    });
+
+        settled = true;
+        image.onload = null;
+        image.onerror = null;
+        (loaded ? onLoad : onError)?.();
+    };
+
+    image.onload = () => finish(image.naturalWidth > 0);
+    image.onerror = () => finish(false);
+    image.src = url;
+    if (image.complete) {
+        finish(image.naturalWidth > 0);
+    }
 }
 
 function setBackdrop(path) {
     if (!path) {
         elements.backdrop.hidden = true;
-        return Promise.resolve();
+        return;
     }
 
     const url = imageUrl(path, window.matchMedia("(max-width: 640px)").matches ? "w1280" : "original");
     elements.backdrop.hidden = false;
-    return loadImage(
+    loadImage(
         elements.backdrop,
         url,
         null,
@@ -376,10 +375,10 @@ function renderHeroTitle(details, title) {
     const logoUrl = logo && imageUrl(logo.file_path, "w500");
 
     if (!logoUrl) {
-        return Promise.resolve();
+        return;
     }
 
-    return loadImage(
+    loadImage(
         elements.titleLogo,
         logoUrl,
         () => {
@@ -549,10 +548,7 @@ function scheduleHeroTrailerAutoplay() {
         heroTrailerDelayTimer ||
         heroTrailerDelayElapsed ||
         !validRequest ||
-        document.hidden ||
-        reducedMotionPreference.matches ||
-        heroTrailerAutoplaySuppressed ||
-        heroTrailerPageLeaving
+        !isHeroTrailerPlaybackAllowed()
     ) {
         return;
     }
@@ -610,18 +606,58 @@ function loadYouTubeIframeApi() {
             YOUTUBE_IFRAME_API_TIMEOUT_MS
         );
         document.head.append(script);
+    }).catch(error => {
+        heroTrailerApiPromise = null;
+        throw error;
     });
 
     return heroTrailerApiPromise;
 }
 
 function isHeroTrailerPlaybackAllowed() {
-    return !document.hidden &&
-        !reducedMotionPreference.matches &&
+    return preferences?.previews === true &&
+        !prefersReducedMotion() &&
+        !document.hidden &&
+        !elements.detail.hidden &&
+        Boolean(heroTrailerVideo) &&
         !heroTrailerAutoplaySuppressed &&
         !heroTrailerUserPaused &&
         !heroTrailerPageLeaving &&
         !heroTrailerFailed;
+}
+
+function syncHeroTrailerAutoplay() {
+    if (!isHeroTrailerPlaybackAllowed()) {
+        cancelHeroTrailerDelay();
+        pauseHeroTrailer();
+        return;
+    }
+
+    scheduleHeroTrailerAutoplay();
+    startHeroTrailerIfReady();
+    playHeroTrailer();
+}
+
+function resetHeroTrailer() {
+    heroTrailerStartRequestId += 1;
+    cancelHeroTrailerDelay();
+    pauseHeroTrailer();
+    if (heroTrailerPlayer) {
+        heroTrailerPlayer.destroy();
+    }
+
+    heroTrailerPlayer = null;
+    heroTrailerVideo = null;
+    heroTrailerDelayElapsed = false;
+    heroTrailerStartPending = false;
+    heroTrailerAttempted = false;
+    heroTrailerPlayerReady = false;
+    heroTrailerFailed = false;
+
+    const target = document.createElement("div");
+    target.id = "md-hero-trailer-player";
+    elements.heroTrailer.replaceChildren(target);
+    elements.heroTrailerPlayerTarget = target;
 }
 
 function resizeHeroTrailerFrame() {
@@ -893,20 +929,28 @@ async function startHeroTrailerIfReady() {
                     }
                 },
                 onAutoplayBlocked: () => {
-                    failHeroTrailer(new Error("YouTube autoplay was blocked."));
+                    if (requestId === heroTrailerStartRequestId) {
+                        failHeroTrailer(new Error("YouTube autoplay was blocked."));
+                    }
                 },
                 onError: event => {
-                    failHeroTrailer(new Error(`YouTube player error: ${event.data}`));
+                    if (requestId === heroTrailerStartRequestId) {
+                        failHeroTrailer(new Error(`YouTube player error: ${event.data}`));
+                    }
                 }
             }
         });
     } catch (error) {
-        heroTrailerAttempted = true;
-        failHeroTrailer(error);
+        if (requestId === heroTrailerStartRequestId) {
+            heroTrailerAttempted = true;
+            failHeroTrailer(error);
+        }
     } finally {
-        heroTrailerStartPending = false;
-        if (!heroTrailerAttempted && heroTrailerVideo) {
-            startHeroTrailerIfReady();
+        if (requestId === heroTrailerStartRequestId) {
+            heroTrailerStartPending = false;
+            if (!heroTrailerAttempted && heroTrailerVideo) {
+                startHeroTrailerIfReady();
+            }
         }
     }
 }
@@ -935,7 +979,7 @@ function renderVideos() {
         image.loading = "lazy";
         image.decoding = "async";
         image.onerror = () => {
-            button.hidden = true;
+            image.remove();
         };
         const play = document.createElement("span");
         play.className = "md-trailer-play";
@@ -951,7 +995,10 @@ function renderVideos() {
         title.textContent = video.name || video.type || t("Video");
         const date = document.createElement("span");
         date.className = "md-trailer-date";
-        date.textContent = displayDate(video.published_at, { year: "numeric" });
+        const publishedDate = typeof video.published_at === "string"
+            ? video.published_at.split("T")[0]
+            : "";
+        date.textContent = displayDate(publishedDate, { year: "numeric" });
         button.append(thumbnail, title);
         if (date.textContent) {
             button.append(date);
@@ -1062,7 +1109,7 @@ function renderRecommendations(items) {
     elements.recommendationsEmpty.hidden = recommendations.length > 0;
 }
 
-async function renderDetails(details) {
+function renderDetails(details) {
     movie = details;
     const title = mediaTitle(details);
     const releaseDate = details.release_date || details.first_air_date || "";
@@ -1075,7 +1122,7 @@ async function renderDetails(details) {
         : formatRuntime(details.episode_run_time?.[0]);
 
     document.title = `${title} — Bastet`;
-    const titleLogoLoaded = renderHeroTitle(details, title);
+    renderHeroTitle(details, title);
     elements.year.textContent = releaseDate.slice(0, 4);
     elements.runtime.textContent = runtime;
     elements.runtimeWrap.hidden = !runtime;
@@ -1097,7 +1144,7 @@ async function renderDetails(details) {
         : "";
     elements.director.hidden = !director?.name;
     elements.overview.textContent = details.overview || t("No synopsis is available.");
-    const backdropLoaded = setBackdrop(details.backdrop_path || details.poster_path);
+    setBackdrop(details.backdrop_path || details.poster_path);
     renderProduction(details.production_companies);
     renderCast(details.credits);
     renderFacts(details, certification);
@@ -1134,18 +1181,17 @@ async function renderDetails(details) {
     elements.detail.hidden = false;
     updateOverviewToggle();
     updatePageScrollBlur();
-    await Promise.all([titleLogoLoaded, backdropLoaded]);
 }
 
 async function loadDetails() {
+    const requestId = ++detailsRequestId;
     startPageLoading();
     if (!validRequest) {
         showError(t("This title link is invalid or incomplete."), false);
         return;
     }
 
-    pauseHeroTrailer();
-    heroTrailerVideo = null;
+    resetHeroTrailer();
     elements.error.hidden = true;
     elements.detail.hidden = true;
 
@@ -1155,6 +1201,9 @@ async function loadDetails() {
             append_to_response: "images,credits,videos,recommendations,release_dates,content_ratings",
             include_image_language: [...new Set([getLanguage(), "en", "null"])].join(",")
         });
+        if (requestId !== detailsRequestId) {
+            return;
+        }
         if (!details || Number(details.id) !== mediaId) {
             throw new Error(t("TMDB returned an invalid title response."));
         }
@@ -1162,10 +1211,13 @@ async function loadDetails() {
             showError(t("This unreleased title is hidden by your account preferences."), false);
             return;
         }
-        await renderDetails(details);
+        renderDetails(details);
         finishPageLoading();
-        startHeroTrailerIfReady();
+        syncHeroTrailerAutoplay();
     } catch (error) {
+        if (requestId !== detailsRequestId) {
+            return;
+        }
         console.error("Could not load title details:", error);
         showError(error instanceof Error ? error.message : t("Unable to load title details."));
     }
@@ -1196,27 +1248,10 @@ window.addEventListener("resize", scheduleOverviewToggleUpdate, { passive: true 
 window.addEventListener("resize", resizeHeroTrailerFrame);
 window.addEventListener("scroll", updatePageScrollBlur, { passive: true });
 window.addEventListener("resize", updatePageScrollBlur);
-document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-        cancelHeroTrailerDelay();
-        pauseHeroTrailer();
-        return;
-    }
-
-    scheduleHeroTrailerAutoplay();
-    startHeroTrailerIfReady();
-    playHeroTrailer();
-});
-reducedMotionPreference.addEventListener("change", event => {
-    if (event.matches) {
-        cancelHeroTrailerDelay();
-        pauseHeroTrailer();
-        return;
-    }
-
-    scheduleHeroTrailerAutoplay();
-    startHeroTrailerIfReady();
-    playHeroTrailer();
+document.addEventListener("visibilitychange", syncHeroTrailerAutoplay);
+reducedMotionPreference.addEventListener("change", () => {
+    updatePageScrollBlur();
+    syncHeroTrailerAutoplay();
 });
 window.addEventListener("pagehide", () => {
     heroTrailerPageLeaving = true;
@@ -1225,9 +1260,7 @@ window.addEventListener("pagehide", () => {
 });
 window.addEventListener("pageshow", () => {
     heroTrailerPageLeaving = false;
-    scheduleHeroTrailerAutoplay();
-    startHeroTrailerIfReady();
-    playHeroTrailer();
+    syncHeroTrailerAutoplay();
 });
 elements.watchlist.addEventListener("click", () => {
     if (!movie) {
@@ -1271,12 +1304,14 @@ window.addEventListener(STORAGE_CHANGE_EVENT, event => {
         setWatchlistState();
     }
 
-    if (event.detail?.collection === "preferences" && event.detail.source === "storage") {
+    if (event.detail?.collection === "preferences") {
+        preferences = event.detail.items;
         const nextShowUnreleasedContent =
-            event.detail.items?.showUnreleasedContent !== false;
+            preferences?.showUnreleasedContent !== false;
         const changed = nextShowUnreleasedContent !== showUnreleasedContent;
         showUnreleasedContent = nextShowUnreleasedContent;
         applyStoredPreferences();
+        updatePageScrollBlur();
 
         if (changed) {
             loadDetails();
@@ -1285,6 +1320,7 @@ window.addEventListener(STORAGE_CHANGE_EVENT, event => {
         if (movie) {
             document.title = `${mediaTitle(movie)} — Bastet`;
         }
+        syncHeroTrailerAutoplay();
     }
 });
 
