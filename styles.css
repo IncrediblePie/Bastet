@@ -1342,7 +1342,6 @@ h1 {
         position: absolute;
         z-index: 0;
         top: var(--mobile-nav-inset);
-        right: var(--mobile-nav-inset);
         bottom: var(--mobile-nav-inset);
         left: var(--mobile-nav-inset);
         width: var(--mobile-nav-item-width);
