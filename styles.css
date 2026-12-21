@@ -1275,7 +1275,8 @@ h1 {
         --mobile-nav-item-width: 72px;
         --mobile-nav-item-gap: 8px;
         --mobile-nav-group-gap: 10px;
-        --mobile-nav-inset-x: 7px;
+        --mobile-nav-shell-radius: 999px;
+        --mobile-nav-inset: 6px;
         --mobile-nav-indicator-x: 0px;
         --mobile-nav-item-duration: 300ms;
         --mobile-nav-item-delay: 40ms;
@@ -1300,8 +1301,8 @@ h1 {
            groups apart instead of centering the icons). */
         justify-content: center;
         gap: var(--mobile-nav-group-gap);
-        padding: 4px 6px;
-        border-radius: 28px;
+        padding: var(--mobile-nav-inset);
+        border-radius: var(--mobile-nav-shell-radius);
 
         /* Glass shell with a restrained edge and inset bevel. */
         border: 1px solid var(--line-frost);
@@ -1331,6 +1332,7 @@ h1 {
            growth lands gently instead of stopping flat. */
         transition:
             padding var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
+            border-radius var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
             max-width var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
             gap var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay);
     }
@@ -1339,11 +1341,12 @@ h1 {
         content: "";
         position: absolute;
         z-index: 0;
-        top: 4px;
-        bottom: 4px;
-        left: var(--mobile-nav-inset-x);
+        top: var(--mobile-nav-inset);
+        right: var(--mobile-nav-inset);
+        bottom: var(--mobile-nav-inset);
+        left: var(--mobile-nav-inset);
         width: var(--mobile-nav-item-width);
-        border-radius: 999px;
+        border-radius: var(--mobile-nav-shell-radius);
         background: color-mix(in srgb, var(--accent) 12%, var(--surface-control));
         pointer-events: none;
         transform: translate3d(var(--mobile-nav-indicator-x), 0, 0);
@@ -1351,6 +1354,7 @@ h1 {
             transform var(--mobile-nav-item-duration) var(--motion-ease-standard) var(--mobile-nav-item-delay),
             width var(--mobile-nav-item-duration) var(--motion-ease-standard) var(--mobile-nav-item-delay),
             left var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
+            border-radius var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
             top var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
             bottom var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay);
     }
@@ -1376,15 +1380,17 @@ h1 {
         --mobile-nav-item-width: 60px;
         --mobile-nav-item-gap: 8px;
         --mobile-nav-group-gap: 8px;
+        --mobile-nav-shell-radius: 999px;
         --mobile-nav-item-duration: 200ms;
         --mobile-nav-item-delay: 90ms;
         --mobile-nav-shell-duration: 200ms;
         --mobile-nav-shell-delay: 90ms;
 
-        padding: 4px 6px;
+        padding: var(--mobile-nav-inset);
         gap: var(--mobile-nav-group-gap);
         transition:
             padding var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
+            border-radius var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
             gap var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay);
     }
 
@@ -1646,13 +1652,13 @@ h1 {
         --mobile-nav-item-width: 62px;
         --mobile-nav-item-gap: 6px;
         --mobile-nav-group-gap: 6px;
-        --mobile-nav-inset-x: 5px;
-        padding: 4px;
+        --mobile-nav-inset: 4px;
+        padding: var(--mobile-nav-inset);
     }
 
     .sidebar.is-compact {
         --mobile-nav-item-width: 56px;
-        --mobile-nav-inset-x: 5px;
+        --mobile-nav-inset: 4px;
     }
 }
 
