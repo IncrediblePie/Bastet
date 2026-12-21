@@ -57,7 +57,10 @@ const elements = {
     heroTrailerSoundIcon: document.querySelector("#md-hero-sound .material-symbols-rounded"),
     title: document.querySelector("#md-title"),
     titleLogo: document.querySelector("#md-title-logo"),
+    titleText: document.querySelector("#md-title-text"),
     year: document.querySelector("#md-year"),
+    formatWrap: document.querySelector("#md-format-wrap"),
+    format: document.querySelector("#md-format"),
     runtimeWrap: document.querySelector("#md-runtime-wrap"),
     runtime: document.querySelector("#md-runtime"),
     certificationWrap: document.querySelector("#md-certification-wrap"),
@@ -142,12 +145,16 @@ function updatePageBackdrop() {
         if (isMobile && !elements.detail.hidden) {
             const titleBounds = elements.title.getBoundingClientRect();
             const playBounds = elements.playButton.getBoundingClientRect();
-            const fadeHeadroom = Math.max(titleBounds.height / 2, playBounds.height);
+            const fadeHeadroom = Math.max(titleBounds.height * 5, playBounds.height * 5.5);
+            // Stops stay pinned to the content so the gradient slides and expands
+            // with the hero instead of being clamped into a hard edge at the top.
             const fadeStart = titleBounds.top - fadeHeadroom;
-            const fadeMiddle = Math.max(fadeStart, playBounds.top);
-            const fadeEnd = Math.max(fadeMiddle, elements.overview.getBoundingClientRect().top);
+            const fadeMid = titleBounds.top - playBounds.height * 2.5;
+            const fadeStrong = titleBounds.top;
+            const fadeEnd = playBounds.top;
             elements.backdropScrim.style.setProperty("--md-mobile-fade-start", `${fadeStart.toFixed(2)}px`);
-            elements.backdropScrim.style.setProperty("--md-mobile-fade-middle", `${fadeMiddle.toFixed(2)}px`);
+            elements.backdropScrim.style.setProperty("--md-mobile-fade-mid", `${fadeMid.toFixed(2)}px`);
+            elements.backdropScrim.style.setProperty("--md-mobile-fade-strong", `${fadeStrong.toFixed(2)}px`);
             elements.backdropScrim.style.setProperty("--md-mobile-fade-end", `${fadeEnd.toFixed(2)}px`);
         }
 
@@ -377,6 +384,8 @@ function selectTitleLogo(logos) {
 
 function renderHeroTitle(details, title) {
     elements.title.setAttribute("aria-label", title);
+    elements.titleText.textContent = title;
+    elements.titleText.hidden = false;
     elements.titleLogo.hidden = true;
     elements.titleLogo.removeAttribute("src");
     elements.titleLogo.alt = "";
@@ -392,10 +401,12 @@ function renderHeroTitle(details, title) {
         elements.titleLogo,
         logoUrl,
         () => {
+            elements.titleText.hidden = true;
             elements.titleLogo.hidden = false;
         },
         () => {
             elements.titleLogo.hidden = true;
+            elements.titleText.hidden = false;
         }
     );
 }
@@ -991,14 +1002,7 @@ function renderVideos() {
         image.onerror = () => {
             image.remove();
         };
-        const play = document.createElement("span");
-        play.className = "md-trailer-play";
-        play.setAttribute("aria-hidden", "true");
-        const icon = document.createElement("span");
-        icon.className = "material-symbols-rounded";
-        icon.textContent = "play_arrow";
-        play.append(icon);
-        thumbnail.append(image, play);
+        thumbnail.append(image);
 
         const title = document.createElement("span");
         title.className = "md-trailer-title";
@@ -1134,6 +1138,8 @@ function renderDetails(details) {
     document.title = `${title} — Bastet`;
     renderHeroTitle(details, title);
     elements.year.textContent = releaseDate.slice(0, 4);
+    elements.format.textContent = mediaType === "tv" ? t("TV Show") : t("Movie");
+    elements.formatWrap.hidden = !elements.format.textContent;
     elements.runtime.textContent = runtime;
     elements.runtimeWrap.hidden = !runtime;
     elements.certification.textContent = certification;
@@ -1146,7 +1152,7 @@ function renderDetails(details) {
     elements.genres.textContent = (details.genres || [])
         .map(genre => genre.name)
         .filter(Boolean)
-        .join(" · ");
+        .join(" • ");
     elements.genresWrap.hidden = !elements.genres.textContent;
     const director = details.credits?.crew?.find(person => person.job === "Director");
     elements.director.textContent = director?.name

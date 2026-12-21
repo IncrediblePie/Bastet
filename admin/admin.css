@@ -7,7 +7,7 @@
     --admin-control-radius: 12px;
     --admin-muted: var(--text-muted);
     --admin-line: var(--line-frost);
-    --admin-panel-bg: var(--surface-raised);
+    --admin-panel-bg: var(--surface-panel);
 
     min-height: 100vh;
     min-height: 100svh;
@@ -165,23 +165,23 @@
 }
 
 .admin-app .admin-button-quiet {
-    border-color: var(--admin-line);
-    background: transparent;
+    border-color: transparent;
+    background: var(--surface-control);
     color: var(--text-primary);
 }
 
 .admin-app .admin-button-quiet:hover {
-    background: var(--surface-control);
+    background: var(--surface-control-hover);
 }
 
 .admin-app .admin-button-danger {
-    border-color: var(--danger-line);
-    background: var(--danger-fill);
+    border-color: transparent;
+    background: color-mix(in srgb, var(--danger-text) 12%, var(--surface-control));
     color: var(--danger-text);
 }
 
 .admin-app .admin-button-danger:hover {
-    background: var(--danger-fill-hover);
+    background: color-mix(in srgb, var(--danger-text) 20%, var(--surface-control));
 }
 
 .admin-app .admin-button-sm {
@@ -227,9 +227,9 @@
     width: 38px;
     height: 38px;
     padding: 0;
-    border: 1px solid transparent;
+    border: 0;
     border-radius: 50%;
-    background: transparent;
+    background: var(--surface-control);
     color: var(--text-muted);
     cursor: pointer;
     transition:
@@ -244,7 +244,7 @@
 }
 
 .admin-app .admin-icon-button:hover {
-    background: var(--surface-control);
+    background: var(--surface-control-hover);
     color: var(--text-primary);
 }
 
@@ -254,7 +254,7 @@
 }
 
 .admin-app .admin-icon-button.is-danger:hover {
-    background: var(--danger-fill);
+    background: color-mix(in srgb, var(--danger-text) 12%, var(--surface-control));
     color: var(--danger-text);
 }
 

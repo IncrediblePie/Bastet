@@ -35,8 +35,14 @@
 
     /* Solid surfaces. */
     --surface-raised: #141518;
+    /* Keep panel surfaces nearly neutral; saturated accents make the tint visible. */
+    --surface-panel: color-mix(in srgb, var(--accent) 3%, var(--surface-raised));
     --surface-control: #202023;
     --surface-control-hover: #343438;
+    --surface-control-accent: color-mix(in srgb, var(--accent) 14%, var(--surface-control));
+    --surface-control-accent-hover: color-mix(in srgb, var(--accent) 14%, var(--surface-control-hover));
+    --surface-control-tint: color-mix(in srgb, var(--accent) 6%, var(--surface-control));
+    --surface-control-tint-hover: color-mix(in srgb, var(--accent) 8%, var(--surface-control-hover));
     --surface-placeholder: #191919;
 
     /* Text. */
@@ -115,6 +121,7 @@
     --status-dot: #8acb9a;
     --switch-track: #37373a;
     --switch-knob: #c5c5c8;
+    --switch-track-accent: color-mix(in srgb, var(--accent) 14%, var(--switch-track));
 }
 
 /* Theme presets. White uses the :root defaults; each colored preset
@@ -488,7 +495,7 @@ html[data-theme="white"] .brand-mark span.brand-logo {
 
     border: 0;
     border-radius: 50%;
-    background: var(--control-frost);
+    background: var(--surface-control);
     color: var(--text-primary);
     cursor: pointer;
 }
@@ -498,7 +505,7 @@ html[data-theme="white"] .brand-mark span.brand-logo {
 }
 
 .search-clear:hover {
-    background: var(--control-frost-hover);
+    background: var(--surface-control-hover);
 }
 
 .search-grid {
@@ -801,17 +808,11 @@ h1 {
 }
 
 .quiet-button {
-    /* Dark acrylic tint like the sidebar, so the blur reads clearly. */
-    background: var(--tint-control);
+    background: var(--surface-control);
     color: var(--text-quiet);
-
-    /* Light acrylic hairline, like the mobile nav pill. */
-    border: 1px solid var(--line-frost);
-    background-clip: padding-box;
-
-    /* Frosted acrylic accent, matching the sidebar rail. */
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
+    border: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
 .primary-button:hover {
@@ -819,7 +820,7 @@ h1 {
 }
 
 .quiet-button:hover {
-    background: var(--tint-control-hover);
+    background: var(--surface-control-hover);
 }
 
 .hero-logo {
@@ -864,24 +865,18 @@ h1 {
     height: 36px;
     padding: 0;
 
-    /* Light acrylic hairline, like the mobile nav pill. */
-    border: 1px solid var(--line-frost);
+    border: 0;
     border-radius: 50%;
-    background-clip: padding-box;
-
-    /* Dark acrylic tint like the sidebar, so the blur reads clearly. */
-    background: var(--tint-control);
+    background: var(--surface-control);
     color: var(--text-primary);
-
-    /* Frosted acrylic accent, matching the sidebar rail. */
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 
     cursor: pointer;
 }
 
 .hero-arrow:hover {
-    background: var(--tint-control-hover);
+    background: var(--surface-control-hover);
 }
 
 .hero-dots {
@@ -912,7 +907,7 @@ h1 {
 
     border: 0;
     border-radius: 99px;
-    background: var(--dot-idle);
+    background: color-mix(in srgb, var(--dot-idle) 76%, var(--surface-control));
 
     cursor: pointer;
     transition: width 200ms cubic-bezier(0.2, 0, 0, 1), background-color 200ms cubic-bezier(0.2, 0, 0, 1);
@@ -920,7 +915,7 @@ h1 {
 
 .hero-dot[aria-current="true"] {
     width: 24px;
-    background: var(--accent);
+    background: color-mix(in srgb, var(--accent) 62%, var(--text-primary));
 }
 
 /*Content shelves*/

@@ -7,7 +7,7 @@
     overscroll-behavior: contain;
     border: 1px solid var(--line-frost);
     border-radius: 17px;
-    background: var(--bg);
+    background: var(--surface-panel);
     color: var(--text-primary);
     box-shadow: 0 20px 54px var(--shadow-text);
     opacity: 0;
@@ -136,7 +136,7 @@
 .movie-hover-preview__watchlist {
     width: 42px;
     flex: 0 0 42px;
-    border: 1px solid var(--line-frost);
+    border: 0;
     border-radius: 50%;
     background: var(--surface-control);
     color: var(--text-primary);

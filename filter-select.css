@@ -12,9 +12,9 @@
   justify-content: space-between;
   gap: 8px;
   padding: 0 9px 0 11px;
-  border: 1px solid var(--line-frost);
+  border: 0;
   border-radius: 10px;
-  background: var(--surface-control);
+  background: var(--surface-control-tint);
   color: var(--text-primary);
   cursor: pointer;
   font: inherit;
@@ -27,12 +27,13 @@
 }
 
 .filter-select-trigger:hover:not([aria-disabled="true"]) {
-  border-color: var(--line-frost-strong);
-  background: var(--surface-control-hover);
+  background: var(--surface-control-tint-hover);
+  color: var(--text-primary);
 }
 
 .filter-select.is-open .filter-select-trigger {
-  border-color: var(--accent);
+  background: var(--surface-control-tint-hover);
+  color: var(--text-primary);
 }
 
 .filter-select.is-disabled .filter-select-trigger {
@@ -41,8 +42,7 @@
 }
 
 .filter-select-trigger[aria-invalid="true"] {
-  border-color: var(--danger-line);
-  box-shadow: 0 0 0 1px var(--danger-line);
+  box-shadow: 0 0 0 2px var(--danger-line);
 }
 
 .filter-select-value {
@@ -75,13 +75,10 @@
   max-height: min(320px, 45vh);
   overflow: auto;
   padding: 5px;
-  border: 1px solid var(--line-frost);
+  border: 0;
   border-radius: 12px;
-  background: var(--surface-raised);
-  background: color-mix(in srgb, var(--surface-raised) 92%, transparent);
+  background: var(--surface-panel);
   box-shadow: 0 12px 32px rgba(var(--shadow-rgb), .4);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  backdrop-filter: blur(18px) saturate(135%);
   transform-origin: top left;
 }
 

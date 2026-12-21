@@ -48,7 +48,7 @@
   padding: 0;
   border: 1px solid var(--line-frost);
   border-radius: 24px;
-  background: var(--surface-raised);
+  background: var(--surface-panel);
   color: var(--text-primary);
   box-shadow: 0 28px 80px rgba(var(--shadow-rgb), .55);
 }
@@ -98,14 +98,15 @@
   width: 40px;
   height: 40px;
   place-items: center;
-  border: 1px solid var(--line-frost);
+  border: 0;
   border-radius: 50%;
+  background: var(--surface-control);
   color: var(--text-soft);
   transition: background var(--motion-duration-short4) var(--motion-ease-standard), color var(--motion-duration-short4) var(--motion-ease-standard);
 }
 
 .login-close:hover {
-  background: var(--surface-control);
+  background: var(--surface-control-hover);
   color: var(--text-primary);
 }
 
@@ -197,7 +198,7 @@
 }
 
 .login-password-toggle:hover {
-  background: var(--control-frost);
+  background: var(--surface-control);
   color: var(--text-primary);
 }
 
@@ -292,17 +293,15 @@
   max-width: 640px;
   margin-top: 14px;
   padding: 14px 18px;
-  border: 1px solid var(--line-frost);
+  border: 0;
   border-radius: 16px;
-  background: var(--surface-raised);
+  background: var(--surface-control);
   transition:
-    background var(--motion-duration-short4) var(--motion-ease-standard),
-    border-color var(--motion-duration-short4) var(--motion-ease-standard);
+    background var(--motion-duration-short4) var(--motion-ease-standard);
 }
 
 .sp-scope .sp-profile-settings-card:hover {
-  border-color: var(--line-frost-strong);
-  background: var(--surface-control);
+  background: var(--surface-control-hover);
 }
 
 .login-dialog a:focus-visible,
