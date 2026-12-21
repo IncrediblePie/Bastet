@@ -169,16 +169,14 @@
 }
 
 .library-empty-icon {
-  display: grid;
-  width: 48px;
-  height: 48px;
   margin-bottom: 4px;
-  place-items: center;
-  border: 1px solid var(--line-frost);
-  border-radius: 50%;
-  background: var(--surface-raised);
   color: var(--text-muted);
   font-size: 22px;
+}
+
+#library-empty-watchlist .library-empty-icon {
+  color: var(--accent);
+  font-size: 28px;
 }
 
 .library-empty h3 {
