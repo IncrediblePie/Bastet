@@ -685,16 +685,15 @@ html[data-theme="white"] .brand-mark span.brand-logo {
     animation-delay: 140ms;
 }
 
-.hero.is-content-transitioning-in > .hero-copy:not(.hero-copy--outgoing) > .hero-actions {
-    animation-delay: 210ms;
-}
-
 .hero-copy {
     position: relative;
     z-index: 1;
     width: min(760px, 68%);
     translate: var(--hero-drag-offset, 0px) 0;
     opacity: var(--hero-drag-opacity, 1);
+
+    /* Reserve space above the anchored .hero-actions row. */
+    margin-bottom: 64px;
 
     /* Keep text legible over brighter artwork. */
     text-shadow: 0 2px 18px var(--shadow-text);
@@ -772,11 +771,15 @@ h1 {
 }
 
 .hero-actions {
+    position: absolute;
+    left: calc(72px + 24px);
+    bottom: 48px;
+    z-index: 2;
+
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 24px;
 }
 
 .primary-button,
@@ -1515,6 +1518,7 @@ h1 {
     .hero-copy {
         text-align: center;
         margin-inline: auto;
+        margin-bottom: 44px;
     }
 
     .hero-logo {
@@ -1567,8 +1571,9 @@ h1 {
 
     /* Single centered CTA on mobile; Watchlist stays on desktop. */
     .hero-actions {
+        right: 18px;
+        left: 18px;
         justify-content: center;
-        margin-top: 4px;
     }
 
     .hero-actions .quiet-button {

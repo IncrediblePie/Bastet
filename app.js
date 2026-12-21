@@ -2017,14 +2017,17 @@ async function showFeaturedMovie(index, waitForHeroAssets = false) {
             const outgoingCopyAnimation = outgoingCopy
                 ? waitForHeroAnimation(outgoingCopy, "hero-copy-exit")
                 : Promise.resolve();
+            const synopsis = heroCopy.querySelector(".synopsis");
+            const lastEnteringElement =
+                synopsis && getComputedStyle(synopsis).display !== "none"
+                    ? synopsis
+                    : heroCopy.querySelector(".metadata");
+
             await Promise.all([
                 waitForHeroTransition(heroElement, "::before"),
                 waitForHeroTransition(heroElement, "::after"),
                 outgoingCopyAnimation,
-                waitForHeroAnimation(
-                    heroCopy.querySelector(".hero-actions"),
-                    "hero-element-enter"
-                )
+                waitForHeroAnimation(lastEnteringElement, "hero-element-enter")
             ]);
         }
 
