@@ -1272,14 +1272,23 @@ h1 {
     }
 
     .sidebar {
+        --mobile-nav-item-width: 72px;
+        --mobile-nav-item-gap: 8px;
+        --mobile-nav-group-gap: 10px;
+        --mobile-nav-inset-x: 7px;
+        --mobile-nav-indicator-x: 0px;
+        --mobile-nav-item-duration: 300ms;
+        --mobile-nav-item-delay: 40ms;
+        --mobile-nav-shell-duration: 300ms;
+        --mobile-nav-shell-delay: 0ms;
+
         top: auto;
         right: 12px;
         bottom: calc(12px + env(safe-area-inset-bottom));
         left: 12px;
 
-        /* Centered floating bar: hug content so side gaps equal
-           the 4px top/bottom padding. Content is ~313px
-           (4×68px links + gaps + divider + padding). */
+        /* Centered floating bar: leave room around the nav items while
+           keeping the pill inside narrow viewports. */
         width: fit-content;
         max-width: calc(100vw - 24px);
         margin-inline: auto;
@@ -1290,12 +1299,12 @@ h1 {
         /* One even rhythm across both groups (space-evenly split the
            groups apart instead of centering the icons). */
         justify-content: center;
-        gap: 8px;
-        padding: 4px;
+        gap: var(--mobile-nav-group-gap);
+        padding: 4px 6px;
         border-radius: 28px;
 
-        /* Borderless glass shell with a soft accent tint and inset bevel. */
-        border: 0;
+        /* Glass shell with a restrained edge and inset bevel. */
+        border: 1px solid var(--line-frost);
         box-shadow:
             0 14px 34px rgba(var(--shadow-rgb), 0.4),
             0 4px 12px rgba(var(--shadow-rgb), 0.28),
@@ -1306,6 +1315,7 @@ h1 {
 
         /* Layered acrylic keeps the accent glow quiet and dimensional. */
         background:
+            linear-gradient(rgba(var(--bg-rgb), 0.3), rgba(var(--bg-rgb), 0.3)),
             radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 72%),
             linear-gradient(145deg, rgba(var(--frost-rgb), 0.12) 0%, rgba(var(--frost-rgb), 0.035) 48%, rgba(var(--ink-rgb), 0.2) 100%),
             linear-gradient(0deg, var(--tint-rail-1) 0%, var(--tint-rail-2) 70%, var(--tint-rail-3) 100%);
@@ -1319,17 +1329,63 @@ h1 {
            shell trails the labels shut. Width hugs content;
            max-width only caps it. Long soft curve so the
            growth lands gently instead of stopping flat. */
-        transition: padding 300ms cubic-bezier(0.2, 0, 0, 1), max-width 300ms cubic-bezier(0.2, 0, 0, 1), gap 300ms cubic-bezier(0.2, 0, 0, 1);
+        transition:
+            padding var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
+            max-width var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
+            gap var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay);
+    }
+
+    .sidebar::before {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        top: 4px;
+        bottom: 4px;
+        left: var(--mobile-nav-inset-x);
+        width: var(--mobile-nav-item-width);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--accent) 12%, var(--surface-control));
+        pointer-events: none;
+        transform: translate3d(var(--mobile-nav-indicator-x), 0, 0);
+        transition:
+            transform var(--mobile-nav-item-duration) var(--motion-ease-standard) var(--mobile-nav-item-delay),
+            width var(--mobile-nav-item-duration) var(--motion-ease-standard) var(--mobile-nav-item-delay),
+            left var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
+            top var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
+            bottom var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay);
+    }
+
+    .sidebar:has(.nav-icons > a[href="#home"][aria-current="page"]) {
+        --mobile-nav-indicator-x: 0px;
+    }
+
+    .sidebar:has(.nav-icons > a[href="#search"][aria-current="page"]) {
+        --mobile-nav-indicator-x: calc(var(--mobile-nav-item-width) + var(--mobile-nav-item-gap));
+    }
+
+    .sidebar:has(.nav-icons > a[href="#library"][aria-current="page"]) {
+        --mobile-nav-indicator-x: calc(var(--mobile-nav-item-width) + var(--mobile-nav-item-gap) + var(--mobile-nav-item-width) + var(--mobile-nav-item-gap));
+    }
+
+    .sidebar:has(.nav-icons-bottom > a[href="#profile"][aria-current="page"]),
+    .sidebar:has(.nav-icons-bottom > a[href="#settings"][aria-current="page"]) {
+        --mobile-nav-indicator-x: calc(var(--mobile-nav-item-width) + var(--mobile-nav-item-width) + var(--mobile-nav-item-width) + var(--mobile-nav-item-gap) + var(--mobile-nav-item-gap) + var(--mobile-nav-group-gap));
     }
 
     .sidebar.is-compact {
-        padding: 2px;
-        gap: 4px;
+        --mobile-nav-item-width: 60px;
+        --mobile-nav-item-gap: 8px;
+        --mobile-nav-group-gap: 8px;
+        --mobile-nav-item-duration: 200ms;
+        --mobile-nav-item-delay: 90ms;
+        --mobile-nav-shell-duration: 200ms;
+        --mobile-nav-shell-delay: 90ms;
 
-        /* Tight cap matched to content (~191px: 4×44px links +
-           tighter gaps + divider + padding). */
-        max-width: 194px;
-        transition: padding 200ms cubic-bezier(0.2, 0, 0, 1) 90ms, max-width 200ms cubic-bezier(0.2, 0, 0, 1) 90ms, gap 200ms cubic-bezier(0.2, 0, 0, 1) 90ms;
+        padding: 4px 6px;
+        gap: var(--mobile-nav-group-gap);
+        transition:
+            padding var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay),
+            gap var(--mobile-nav-shell-duration) var(--motion-ease-standard) var(--mobile-nav-shell-delay);
     }
 
     .brand-mark {
@@ -1343,8 +1399,8 @@ h1 {
         flex: none;
         width: auto;
         margin: 0;
-        gap: 8px;
-        transition: gap 300ms cubic-bezier(0.2, 0, 0, 1) 40ms;
+        gap: var(--mobile-nav-item-gap);
+        transition: gap var(--mobile-nav-item-duration) var(--motion-ease-standard) var(--mobile-nav-item-delay);
     }
 
     .nav-icons a,
@@ -1353,50 +1409,52 @@ h1 {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 3px;
+        gap: 4px;
         flex: none;
 
-        /* Fixed uniform container: identical highlight box for
-           every icon regardless of label length. Width alone sets
-           the size (min-width stays 0 so it never snaps ahead of
-           the width animation — that instant flip was killing the
-           expand). Horizontal padding widens the highlight without
-           touching icon size (box-sizing is border-box globally).
-           Explicit widths on both states so the box interpolates
-           instead of snapping (auto widths are not animatable). */
-        width: 68px;
+        /* One width token keeps every button aligned with the shared
+           selected indicator across responsive and compact states. */
+        width: var(--mobile-nav-item-width);
         min-width: 0;
-        padding: 4px 8px;
-        transition: padding 300ms cubic-bezier(0.2, 0, 0, 1) 40ms, gap 300ms cubic-bezier(0.2, 0, 0, 1) 40ms, width 300ms cubic-bezier(0.2, 0, 0, 1) 40ms;
+        padding: 6px 8px;
+        transition:
+            padding var(--mobile-nav-item-duration) var(--motion-ease-standard) var(--mobile-nav-item-delay),
+            gap var(--mobile-nav-item-duration) var(--motion-ease-standard) var(--mobile-nav-item-delay),
+            width var(--mobile-nav-item-duration) var(--motion-ease-standard) var(--mobile-nav-item-delay);
     }
 
     .sidebar.is-compact .nav-icons,
     .sidebar.is-compact .nav-icons-bottom {
-        gap: 2px;
-        transition: gap 200ms cubic-bezier(0.2, 0, 0, 1) 90ms;
+        gap: var(--mobile-nav-item-gap);
+        transition: gap var(--mobile-nav-item-duration) var(--motion-ease-standard) var(--mobile-nav-item-delay);
     }
 
     .sidebar.is-compact .nav-icons a,
     .sidebar.is-compact .nav-icons-bottom a {
-        padding: 2px 0;
+        padding: 8px 0;
         gap: 0;
-        width: 44px;
         min-width: 0;
-        transition: padding 200ms cubic-bezier(0.2, 0, 0, 1) 90ms, gap 200ms cubic-bezier(0.2, 0, 0, 1) 90ms, width 200ms cubic-bezier(0.2, 0, 0, 1) 90ms;
+        transition:
+            padding var(--mobile-nav-item-duration) var(--motion-ease-standard) var(--mobile-nav-item-delay),
+            gap var(--mobile-nav-item-duration) var(--motion-ease-standard) var(--mobile-nav-item-delay),
+            width var(--mobile-nav-item-duration) var(--motion-ease-standard) var(--mobile-nav-item-delay);
     }
 
-    /* Highlighted box around the selected icon, echoing the
-       outer pill's radius. */
+    /* The shared indicator provides one uniform selected border. */
     .nav-icons a[aria-current="page"],
     .nav-icons-bottom a[aria-current="page"] {
-        background: color-mix(in srgb, var(--accent) 20%, var(--surface-control));
-        border-radius: 28px;
+        background: transparent;
         color: var(--accent);
     }
 
     .nav-icons a[aria-current="page"] .material-symbols-rounded,
     .nav-icons-bottom a[aria-current="page"] .material-symbols-rounded {
         color: var(--accent);
+    }
+
+    .nav-icons a[aria-current="page"] .nav-label,
+    .nav-icons-bottom a[aria-current="page"] .nav-label {
+        font-weight: 700;
     }
 
     /* Settings lives inside Profile on mobile. */
@@ -1406,7 +1464,7 @@ h1 {
 
     .nav-label {
         display: block;
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 600;
         letter-spacing: 0.02em;
         line-height: 1;
@@ -1418,7 +1476,7 @@ h1 {
            follow at 40ms, text lands last at 140ms — the reverse
            of the collapse order. (Collapse uses the delay-free
            transition on .is-compact below.) */
-        max-height: 12px;
+        max-height: 14px;
         opacity: 1;
         transform: translateY(0);
         overflow: hidden;
@@ -1575,18 +1633,43 @@ h1 {
     }
 }
 
-/* Small phones: 68px boxes overflow below ~415px viewports, so step
-   down to narrower uniform boxes with a matching tighter cap.
-   Content is ~265px (4×56px links + gaps + divider + padding). */
+/* Small phones use a narrower shared item width to prevent nav overflow. */
 @media (max-width: 430px) {
     .sidebar {
-        max-width: 268px;
+        --mobile-nav-item-width: 72px;
+        max-width: calc(100vw - 24px);
+    }
+}
+
+@media (max-width: 360px) {
+    .sidebar {
+        --mobile-nav-item-width: 62px;
+        --mobile-nav-item-gap: 6px;
+        --mobile-nav-group-gap: 6px;
+        --mobile-nav-inset-x: 5px;
+        padding: 4px;
+    }
+
+    .sidebar.is-compact {
+        --mobile-nav-item-width: 56px;
+        --mobile-nav-inset-x: 5px;
+    }
+}
+
+@media (max-width: 300px) {
+    .sidebar {
+        --mobile-nav-item-width: 56px;
     }
 
     .nav-icons a,
     .nav-icons-bottom a {
-        width: 56px;
-        min-width: 0;
+        padding: 6px;
+    }
+
+    .sidebar.is-compact {
+        --mobile-nav-item-width: 50px;
+        --mobile-nav-item-gap: 4px;
+        --mobile-nav-group-gap: 4px;
     }
 }
 
@@ -1686,6 +1769,7 @@ h1 {
     .media-progress-fill,
     .sp-feedback,
     .sidebar,
+    .sidebar::before,
     .sidebar .nav-icons,
     .sidebar .nav-icons-bottom,
     .sidebar .nav-icons a,
