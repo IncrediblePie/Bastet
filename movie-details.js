@@ -39,7 +39,10 @@ const elements = {
     pageLoader: document.querySelector("#md-page-loader"),
     pageLoaderLabel: document.querySelector("#md-page-loader-label"),
     pageContent: document.querySelector(".md-page-content"),
-    back: document.querySelector(".md-page-content > .md-back"),
+    back: document.querySelector("#md-title-bar .md-back"),
+    titleBar: document.querySelector("#md-title-bar"),
+    titleBarLogo: document.querySelector("#md-title-bar-logo"),
+    titleBarText: document.querySelector("#md-title-bar-text"),
     error: document.querySelector("#md-error"),
     errorMessage: document.querySelector("#md-error-message"),
     retry: document.querySelector("#md-retry"),
@@ -98,6 +101,7 @@ const syncVideoFilter = enhanceFilterSelect(elements.videoFilter);
 let movie = null;
 let videos = [];
 let pageBlurFrame = 0;
+let overviewRevealAnimations = [];
 let overviewResizeFrame = 0;
 let detailsRequestId = 0;
 let preferences = getPreferences();
@@ -139,6 +143,9 @@ function updatePageBackdrop() {
         pageBlurFrame = 0;
         const isMobile = window.matchMedia(MOBILE_TRAILER_BREAKPOINT).matches;
         const bounds = elements.hero?.getBoundingClientRect();
+        const titlePassed = isMobile && !elements.detail.hidden &&
+            elements.title.getBoundingClientRect().bottom <= 0;
+        elements.titleBar.classList.toggle("is-visible", titlePassed);
         const progress = bounds?.height
             ? Math.min(Math.max(-bounds.top / bounds.height, 0), 1)
             : 0;
@@ -389,6 +396,10 @@ function renderHeroTitle(details, title) {
     elements.titleLogo.hidden = true;
     elements.titleLogo.removeAttribute("src");
     elements.titleLogo.alt = "";
+    elements.titleBarLogo.removeAttribute("src");
+    elements.titleBarLogo.hidden = true;
+    elements.titleBarText.textContent = title;
+    elements.titleBarText.hidden = false;
 
     const logo = selectTitleLogo(details.images?.logos);
     const logoUrl = logo && imageUrl(logo.file_path, "w500");
@@ -403,10 +414,16 @@ function renderHeroTitle(details, title) {
         () => {
             elements.titleText.hidden = true;
             elements.titleLogo.hidden = false;
+            elements.titleBarLogo.src = logoUrl;
+            elements.titleBarLogo.hidden = false;
+            elements.titleBarText.hidden = true;
         },
         () => {
             elements.titleLogo.hidden = true;
             elements.titleText.hidden = false;
+            elements.titleBarLogo.removeAttribute("src");
+            elements.titleBarLogo.hidden = true;
+            elements.titleBarText.hidden = false;
         }
     );
 }
@@ -1239,6 +1256,30 @@ async function loadDetails() {
     }
 }
 
+function releaseBackPress(event) {
+    if (event?.pointerId !== undefined && event.pointerId !== backPressPointerId) {
+        return;
+    }
+
+    backPressPointerId = null;
+    elements.back.classList.remove("is-pressing");
+}
+
+let backPressPointerId = null;
+
+elements.back.addEventListener("pointerdown", event => {
+    if (event.button !== 0) {
+        return;
+    }
+
+    backPressPointerId = event.pointerId;
+    elements.back.classList.add("is-pressing");
+});
+elements.back.addEventListener("pointerleave", releaseBackPress);
+window.addEventListener("pointerup", releaseBackPress, { passive: true });
+window.addEventListener("pointercancel", releaseBackPress, { passive: true });
+window.addEventListener("blur", releaseBackPress);
+
 elements.back.addEventListener("click", event => {
     if (window.history.length <= 1) {
         return;
@@ -1253,9 +1294,82 @@ elements.videoFilter.addEventListener("change", renderVideos);
 elements.heroTrailerSound.addEventListener("click", toggleHeroTrailerSound);
 elements.hero.addEventListener("click", handleHeroTrailerClick);
 elements.overviewToggle.addEventListener("click", () => {
-    const expanded = elements.overview.classList.toggle("is-expanded");
+    const overview = elements.overview;
+    const expanded = !overview.classList.contains("is-expanded");
+    const mobileHero = window.matchMedia(MOBILE_TRAILER_BREAKPOINT).matches;
+    const currentOverviewHeight = overview.getBoundingClientRect().height;
+    const currentHeroHeight = elements.hero.getBoundingClientRect().height;
+
+    overviewRevealAnimations.forEach(animation => {
+        animation.onfinish = null;
+        animation.oncancel = null;
+        animation.cancel();
+    });
+    overviewRevealAnimations = [];
+    overviewRevealAnimations = [];
+    overview.classList.add("is-revealing");
+    overview.style.height = `${currentOverviewHeight}px`;
+    if (mobileHero) {
+        elements.hero.style.height = `${currentHeroHeight}px`;
+        elements.hero.style.minHeight = "0px";
+    }
+
+    overview.classList.toggle("is-expanded", expanded);
+    overview.style.removeProperty("height");
+    const targetOverviewHeight = overview.getBoundingClientRect().height;
+    const heightChange = targetOverviewHeight - currentOverviewHeight;
+    const targetHeroHeight = currentHeroHeight + heightChange;
+    overview.style.height = `${currentOverviewHeight}px`;
+    if (mobileHero) {
+        elements.hero.style.setProperty(
+            "--md-overview-extra-height",
+            `${Math.max(0, targetHeroHeight - currentHeroHeight)}px`
+        );
+    }
+
     elements.overviewToggle.setAttribute("aria-expanded", String(expanded));
     elements.overviewToggle.textContent = t(expanded ? "Show less" : "Show more");
+
+    const finishReveal = () => {
+        overview.classList.remove("is-revealing");
+        overview.style.removeProperty("height");
+        if (mobileHero) {
+            elements.hero.style.removeProperty("height");
+            elements.hero.style.removeProperty("min-height");
+            if (!expanded) {
+                elements.hero.style.removeProperty("--md-overview-extra-height");
+            }
+        }
+    };
+
+    if (prefersReducedMotion()) {
+        finishReveal();
+        return;
+    }
+
+    const duration = expanded ? 300 : 160;
+    const easing = expanded ? "cubic-bezier(0.2, 0, 0, 1)" : "cubic-bezier(0.3, 0, 1, 1)";
+    const targets = [
+        [overview, currentOverviewHeight, targetOverviewHeight],
+        ...(mobileHero ? [[elements.hero, currentHeroHeight, targetHeroHeight]] : [])
+    ];
+    let remaining = targets.length;
+    const finishTarget = () => {
+        remaining -= 1;
+        if (remaining === 0) {
+            finishReveal();
+            overviewRevealAnimations = [];
+        }
+    };
+
+    overviewRevealAnimations = targets.map(([element, from, to]) => {
+        const animation = element.animate(
+            [{ height: `${from}px` }, { height: `${to}px` }],
+            { duration, easing }
+        );
+        animation.onfinish = finishTarget;
+        return animation;
+    });
 });
 const heroTrailerLayoutObserver = new ResizeObserver(() => {
     resizeHeroTrailerFrame();

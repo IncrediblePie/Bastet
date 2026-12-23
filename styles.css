@@ -806,10 +806,6 @@ h1 {
     margin-right: 6px;
 }
 
-.hero-arrow .material-symbols-rounded {
-    margin: 0;
-}
-
 .quiet-button {
     background: var(--surface-control);
     color: var(--text-quiet);
@@ -851,35 +847,10 @@ h1 {
 
     display: flex;
     align-items: center;
-    gap: 10px;
 
-    /* Shrink-to-fit, so the control grows as dots are added. */
     width: auto;
     max-width: min(60vw, 480px);
     height: 36px;
-}
-
-.hero-arrow {
-    display: grid;
-    place-items: center;
-    flex: 0 0 auto;
-
-    width: 36px;
-    height: 36px;
-    padding: 0;
-
-    border: 0;
-    border-radius: 50%;
-    background: var(--surface-control);
-    color: var(--text-primary);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-
-    cursor: pointer;
-}
-
-.hero-arrow:hover {
-    background: var(--surface-control-hover);
 }
 
 .hero-dots {
@@ -1450,18 +1421,21 @@ h1 {
 
     /* The shared indicator provides one uniform selected border. */
     .nav-icons a[aria-current="page"],
-    .nav-icons-bottom a[aria-current="page"] {
+    .nav-icons-bottom a[aria-current="page"],
+    .sidebar:has(#settings-link[aria-current="page"]) .nav-icons-bottom a[href="#profile"] {
         background: transparent;
         color: var(--accent);
     }
 
     .nav-icons a[aria-current="page"] .material-symbols-rounded,
-    .nav-icons-bottom a[aria-current="page"] .material-symbols-rounded {
+    .nav-icons-bottom a[aria-current="page"] .material-symbols-rounded,
+    .sidebar:has(#settings-link[aria-current="page"]) .nav-icons-bottom a[href="#profile"] .material-symbols-rounded {
         color: var(--accent);
     }
 
     .nav-icons a[aria-current="page"] .nav-label,
-    .nav-icons-bottom a[aria-current="page"] .nav-label {
+    .nav-icons-bottom a[aria-current="page"] .nav-label,
+    .sidebar:has(#settings-link[aria-current="page"]) .nav-icons-bottom a[href="#profile"] .nav-label {
         font-weight: 700;
     }
 
@@ -1503,10 +1477,10 @@ h1 {
         display: none;
     }
 
-    /* Content reclaims the rail width; bottom pad clears the bar. */
+    /* Content reclaims the rail width; bottom pad clears the bar and safe area. */
     .page-content {
         margin-left: 0;
-        padding-bottom: 92px;
+        padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
 
     .hero {
@@ -1583,11 +1557,6 @@ h1 {
     .hero-actions .primary-button {
         flex: none;
         padding: 0 34px;
-    }
-
-    /* Centered dots; arrows retire with the shelf arrows. */
-    .hero-arrow {
-        display: none;
     }
 
     .hero-carousel {
@@ -1668,7 +1637,9 @@ h1 {
 
 @media (max-width: 300px) {
     .sidebar {
-        --mobile-nav-item-width: 56px;
+        --mobile-nav-item-width: min(56px, calc((100vw - 50px) / 4));
+        --mobile-nav-item-gap: 4px;
+        --mobile-nav-group-gap: 4px;
     }
 
     .nav-icons a,
@@ -1677,9 +1648,21 @@ h1 {
     }
 
     .sidebar.is-compact {
-        --mobile-nav-item-width: 50px;
+        --mobile-nav-item-width: min(50px, calc((100vw - 50px) / 4));
         --mobile-nav-item-gap: 4px;
         --mobile-nav-group-gap: 4px;
+    }
+}
+
+@media (max-width: 260px) {
+    .nav-icons a,
+    .nav-icons-bottom a {
+        gap: 0;
+        padding: 8px 6px;
+    }
+
+    .nav-label {
+        display: none;
     }
 }
 

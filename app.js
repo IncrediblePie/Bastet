@@ -1911,20 +1911,10 @@ async function showFeaturedMovie(index, waitForHeroAssets = false) {
         "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const previousButton = document.querySelector("#hero-prev");
-    const nextButton = document.querySelector("#hero-next");
     const dotsContainer = document.querySelector("#hero-dots");
     const status = document.querySelector("#app-status");
 
     isFeaturedLoading = true;
-
-    if (previousButton) {
-        previousButton.disabled = true;
-    }
-
-    if (nextButton) {
-        nextButton.disabled = true;
-    }
 
     dotsContainer?.querySelectorAll("button").forEach(dot => {
         dot.disabled = true;
@@ -2061,27 +2051,11 @@ async function showFeaturedMovie(index, waitForHeroAssets = false) {
 
         isFeaturedLoading = false;
 
-        if (previousButton) {
-            previousButton.disabled = false;
-        }
-
-        if (nextButton) {
-            nextButton.disabled = false;
-        }
-
         dotsContainer?.querySelectorAll("button").forEach(dot => {
             dot.disabled = false;
         });
     }
 }
-
-document.querySelector("#hero-prev").addEventListener("click", () => {
-    showFeaturedMovie(currentFeaturedIndex - 1);
-});
-
-document.querySelector("#hero-next").addEventListener("click", () => {
-    showFeaturedMovie(currentFeaturedIndex + 1);
-});
 
 document.querySelector("#hero-more-info").addEventListener("click", () => {
     if (!currentFeaturedRef) {
