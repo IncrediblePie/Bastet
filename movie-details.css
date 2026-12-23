@@ -419,8 +419,8 @@
 .md-cast { gap: clamp(20px, 2vw, 32px); }
 .md-person {
   display: flex;
-  width: 112px;
-  flex: 0 0 112px;
+  width: 104px;
+  flex: 0 0 104px;
   flex-direction: column;
   align-items: center;
   text-align: center;
@@ -436,15 +436,15 @@
 .md-person-link:hover .md-person-name { text-decoration: none; }
 .md-person-art {
   display: grid;
-  width: 112px;
-  height: 112px;
+  width: 104px;
+  height: 104px;
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
   background: var(--surface-control);
   color: var(--text-muted);
 }
-.md-person-art img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+.md-person-art img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .md-person-art .material-symbols-rounded { font-size: 34px; }
 .md-person-name {
   display: -webkit-box;
@@ -477,8 +477,8 @@
 .md-video-filter .filter-select-arrow { font-size: 21px; }
 .md-trailers { display: flex; gap: 14px; overflow-x: auto; margin-top: -8px; margin-left: -8px; padding: 10px 2px 8px 10px; overscroll-behavior-x: contain; scrollbar-width: none; }
 .md-trailer-card {
-  width: clamp(220px, 28vw, 320px);
-  flex: 0 0 clamp(220px, 28vw, 320px);
+  width: clamp(180px, 23vw, 260px);
+  flex: 0 0 clamp(180px, 23vw, 260px);
   padding: 0;
   border: 0;
   background: transparent;
@@ -494,7 +494,6 @@
   aspect-ratio: 16 / 9;
   place-items: center;
   overflow: hidden;
-  border: 1px solid var(--line-frost);
   border-radius: 12px;
   background: var(--surface-placeholder);
 }
@@ -642,8 +641,8 @@
   .md-backdrop-blur {
     inset: 0 0 auto;
     width: 100%;
-    height: 90%;
-    object-position: center 38%;
+    height: 61.8svh;
+    object-position: center top;
   }
   .md-hero {
     min-height: calc(55svh + 220px + var(--md-overview-extra-height, 0px));
@@ -795,8 +794,8 @@
   .md-recommendations { margin-right: 0; padding-right: 0; }
   .md-production-item { width: 97px; flex-basis: 97px; }
   .md-cast { gap: 20px; }
-  .md-person { width: 104px; flex-basis: 104px; }
-  .md-person-art { width: 104px; height: 104px; }
+  .md-person { width: 96px; flex-basis: 96px; }
+  .md-person-art { width: 96px; height: 96px; }
   .md-play {
     min-width: 0;
     min-height: 50px;
@@ -826,9 +825,9 @@
   }
   .md-body { padding: 8px 18px 48px; }
   .md-production-item { width: 97px; height: 61px; flex-basis: 97px; }
-  .md-person { width: 96px; flex-basis: 96px; }
-  .md-person-art { width: 96px; height: 96px; }
-  .md-trailer-card { width: min(76vw, 280px); flex-basis: min(76vw, 280px); }
+  .md-person { width: 88px; flex-basis: 88px; }
+  .md-person-art { width: 88px; height: 88px; }
+  .md-trailer-card { width: min(68vw, 240px); flex-basis: min(68vw, 240px); }
   .md-fact { grid-template-columns: minmax(92px, 35%) minmax(0, 1fr); gap: 12px; font-size: 12px; }
   .md-recommendation { flex-basis: 132px; }
 }

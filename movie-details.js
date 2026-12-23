@@ -347,7 +347,8 @@ function setBackdrop(path) {
         return;
     }
 
-    const url = imageUrl(path, window.matchMedia("(max-width: 640px)").matches ? "w1280" : "original");
+    const isMobile = window.matchMedia("(max-width: 768px)").matches;
+    const url = imageUrl(path, isMobile ? "w1280" : "original");
     elements.backdrop.hidden = false;
     loadImage(
         elements.backdrop,
@@ -1202,10 +1203,11 @@ function renderDetails(details) {
             option.textContent = type;
             elements.videoFilter.append(option);
         });
+        elements.videoFilter.value = videoTypes.includes("Trailer") ? "Trailer" : "all";
         elements.videoFilterWrap.hidden = false;
     } else {
         elements.videoFilterWrap.hidden = true;
-        elements.videoFilter.value = "all";
+        elements.videoFilter.value = videoTypes[0] || "all";
     }
     syncVideoFilter();
     renderVideos();
