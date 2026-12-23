@@ -831,6 +831,7 @@ const DETAIL_TRANSLATIONS = {
         "Trailers": "Tráilers", "Filter videos by type": "Filtrar vídeos por tipo",
         "No trailers or videos are available.": "No hay tráileres ni vídeos disponibles.",
         "All videos": "Todos los vídeos", "Details": "Detalles", "Status": "Estado",
+        "Release Info": "Información de estreno", "Origin Country": "País de origen",
         "Release date": "Fecha de estreno", "Runtime": "Duración",
         "Coming Soon": "Próximamente",
         "Certification": "Clasificación", "Origin country": "País de origen",

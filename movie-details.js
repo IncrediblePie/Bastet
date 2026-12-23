@@ -1058,12 +1058,10 @@ function renderFacts(details, certification) {
         ? formatRuntime(details.runtime)
         : formatRuntime(details.episode_run_time?.[0]);
     const facts = [
-        [t("Status"), details.status],
-        [t("Release date"), displayDate(releaseDate, { year: "numeric", month: "long", day: "numeric" })],
+        [t("Release Info"), releaseDate.slice(0, 4)],
         [t("Runtime"), runtime],
         [t("Certification"), certification],
-        [t("Origin country"), country],
-        [t("Original language"), languageName(details.original_language)]
+        [t("Origin Country"), country]
     ].filter(([, value]) => value);
 
     elements.facts.replaceChildren();
